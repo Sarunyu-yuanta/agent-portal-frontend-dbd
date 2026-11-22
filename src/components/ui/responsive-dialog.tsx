@@ -3,6 +3,7 @@
 import { BottomSheet, Button, Modal } from "@sarunyu/system-one";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useT } from "@/i18n/I18nProvider";
 
 /**
  * One content, two containers: a bottom sheet on mobile and a centered modal on
@@ -49,15 +50,11 @@ export function ResponsiveDialog({
   children: React.ReactNode;
 }) {
   const isMobile = useMediaQuery("(max-width: 767px)");
+  const t = useT();
 
   /** The action itself, identical on both halves. */
   const actionButton = headerAction ? (
-    <Button
-      variant="plain"
-      size="sm"
-      className="shrink-0"
-      onClick={headerAction.onClick}
-    >
+    <Button variant="plain" size="sm" className="shrink-0" onClick={headerAction.onClick}>
       {headerAction.label}
     </Button>
   ) : null;
@@ -71,8 +68,8 @@ export function ResponsiveDialog({
       size="icon-sm"
       className="-ml-1 shrink-0"
       onClick={onBack}
-      aria-label="ย้อนกลับ"
-      title="ย้อนกลับ"
+      aria-label={t.shell.dialog.back}
+      title={t.shell.dialog.back}
     >
       <ArrowLeftIcon size={20} />
     </Button>
@@ -99,7 +96,7 @@ export function ResponsiveDialog({
           <div className="flex items-center justify-between gap-4 pr-2">
             <div className="flex min-w-0 flex-1 items-center gap-1">
               {backButton}
-              <p className="min-w-0 flex-1 truncate text-base font-bold leading-[28px] text-foreground">
+              <p className="min-w-0 flex-1 truncate text-base leading-[28px] font-bold text-foreground">
                 {title}
               </p>
             </div>

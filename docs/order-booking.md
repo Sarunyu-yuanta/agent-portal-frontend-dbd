@@ -3,33 +3,33 @@
 ฟีเจอร์เดียวที่ **เขียนข้อมูล** ในพอร์ทัลนี้ (ที่เหลืออ่านอย่างเดียว) — ยังเป็น mock
 ทั้งหมด ไม่มี endpoint ไม่มี `fetch`
 
-เปิด/ปิดที่ `ORDER_BOOKING_ENABLED` ใน [`src/lib/feature-flags.ts`](../src/lib/feature-flags.ts)
+เปิด/ปิดที่ `ORDER_BOOKING_ENABLED` ใน [`src/config/feature-flags.ts`](../src/config/feature-flags.ts)
 ปิดแล้วหน้าสินค้ากลับไปเป็นลิงก์ "สร้างคำสั่งซื้อ" ภายนอกเหมือนเดิม และ `/orders` redirect
 ไป `/product-catalog`
 
 ## ขอบเขต — แท็บตามสินทรัพย์ สามแบบ
 
 `/orders` แบ่งเป็นแท็บตามสินทรัพย์ (ลำดับเดียวกับ Product Catalog) — ดู
-[`orders/order-tabs.ts`](<../src/app/(dashboard)/orders/order-tabs.ts>) แต่ละแท็บเป็นหนึ่งในสามแบบ:
+[`orders/order-tabs.ts`](../src/features/orders/lib/order-tabs.ts) แต่ละแท็บเป็นหนึ่งในสามแบบ:
 
-| แบบ | แท็บ | flow |
-| --- | --- | --- |
-| **basket** | Thai Structured, Global Structured | จองจนครบ basket (notional) → ส่งคำสั่งซื้อครั้งเดียว → สินค้าปิด |
-| **quota** | Fixed Income, Global Bond | แต่ละรายการจองส่งคำสั่งซื้อได้ทันทีเมื่อวงเงินผ่าน ไม่ต้องรอครบ → สินค้าปิดเมื่อใช้โควตาครบ |
-| **transactions** | Stock, TFEX, Mutual Fund | ไม่มีการจอง — แสดงรายการซื้อขายของลูกค้าผ่านแพลตฟอร์มต่าง ๆ (อ่านอย่างเดียว) |
+| แบบ              | แท็บ                                | flow                                                                   |
+| ---------------- | ---------------------------------- | ---------------------------------------------------------------------- |
+| **basket**       | Thai Structured, Global Structured | จองจนครบ basket (notional) → ส่งคำสั่งซื้อครั้งเดียว → สินค้าปิด                  |
+| **quota**        | Fixed Income, Global Bond          | แต่ละรายการจองส่งคำสั่งซื้อได้ทันทีเมื่อวงเงินผ่าน ไม่ต้องรอครบ → สินค้าปิดเมื่อใช้โควตาครบ |
+| **transactions** | Stock, TFEX, Mutual Fund           | ไม่มีการจอง — แสดงรายการซื้อขายของลูกค้าผ่านแพลตฟอร์มต่าง ๆ (อ่านอย่างเดียว)       |
 
 ค่าเริ่มต้นของ `/orders` คือแท็บ Stock (`?tab=` ว่าง)
 
 ### โต๊ะที่จองได้
 
-| โต๊ะ | แบบ | หน้าสินค้า | id ของ book |
-| --- | --- | --- | --- |
-| **Global Structured** | basket | `/product-catalog/product/:id` | id ของสินค้าตรง ๆ (`ko-wmt`) |
-| **Thai Structured** | basket | `/product-catalog/thai-structured/:theme` | `thai-` + theme (`thai-chips`) |
-| **Fixed Income** | quota | `/product-catalog/fixed-income/bond/:id` | `fi-` + bond id (`fi-mqdc482b-0`) — จองได้เฉพาะหุ้นกู้ที่ `action: "invest"` |
-| **Global Bond** | quota | `/product-catalog/global-bond/:issuer` | `gb-` + bond row ของ issuer (`gb-m1`) |
+| โต๊ะ                   | แบบ    | หน้าสินค้า                                   | id ของ book                                                           |
+| --------------------- | ------ | ----------------------------------------- | --------------------------------------------------------------------- |
+| **Global Structured** | basket | `/product-catalog/product/:id`            | id ของสินค้าตรง ๆ (`ko-wmt`)                                            |
+| **Thai Structured**   | basket | `/product-catalog/thai-structured/:theme` | `thai-` + theme (`thai-chips`)                                        |
+| **Fixed Income**      | quota  | `/product-catalog/fixed-income/bond/:id`  | `fi-` + bond id (`fi-mqdc482b-0`) — จองได้เฉพาะหุ้นกู้ที่ `action: "invest"` |
+| **Global Bond**       | quota  | `/product-catalog/global-bond/:issuer`    | `gb-` + bond row ของ issuer (`gb-m1`)                                 |
 
-เพิ่มโต๊ะทีหลัง = แก้ [`orders/bookable-products.ts`](<../src/app/(dashboard)/orders/bookable-products.ts>)
+เพิ่มโต๊ะทีหลัง = แก้ [`orders/bookable-products.ts`](../src/features/orders/lib/bookable-products.ts)
 (id prefix, `findBookableProduct`, `bookingModeFor`) + ติดปุ่มที่หน้าสินค้าของโต๊ะนั้น +
 เพิ่มแท็บใน `order-tabs.ts`
 
@@ -54,15 +54,15 @@
 
 ### แบบ transactions
 
-ข้อมูลเป็น mock ทั้งหมดใน [`src/lib/transaction-mock-data.ts`](../src/lib/transaction-mock-data.ts)
+ข้อมูลเป็น mock ทั้งหมดใน [`src/mocks/transaction-mock-data.ts`](../src/mocks/transaction-mock-data.ts)
 (สร้างแบบ deterministic จากสินค้าใน catalogue + ลูกค้า mock) อ่านผ่าน
 `useTransactions(asset)` — ต่อ backend แก้ที่ hook นั้นที่เดียว
 
-กดที่แถวเปิด [`TransactionDetailModal`](<../src/app/(dashboard)/orders/TransactionDetailModal.tsx>)
+กดที่แถวเปิด [`TransactionDetailModal`](../src/features/orders/components/TransactionDetailModal.tsx)
 — วางแบบใบเสร็จ: วงกลมสถานะ + หัวเรื่องว่าเกิดอะไรขึ้น แล้วเป็นแถว label ซ้าย/ค่าขวา
 คั่นด้วยเส้นประ จบที่ยอดรวม อ่านอย่างเดียวทั้งหมด กดได้สองที่คือแถวลูกค้า (ไป `/client/:id`)
 กับเลขที่รายการ (คัดลอก) label สี และรูปแบบตัวเลขใช้ร่วมกับตารางผ่าน
-[`transaction-display.ts`](<../src/app/(dashboard)/orders/transaction-display.ts>)
+[`transaction-display.ts`](../src/features/orders/lib/transaction-display.ts)
 
 ---
 
@@ -95,31 +95,31 @@ Product Catalog → สินค้า (Global / Thai Structured)
 ### ขั้นของลูกค้าหนึ่งรายต่อสินค้าหนึ่งตัว
 
 ชิปเหนือตารางในหน้า book คือ 4 ขั้นนี้ตามลำดับที่มันเกิดจริง
-([`bookingPhase`](<../src/app/(dashboard)/orders/order-book.ts>)):
+([`bookingPhase`](../src/features/orders/lib/order-book.ts)):
 
-| ขั้น | หมายถึง | ข้อมูลที่อยู่เบื้องหลัง |
-| --- | --- | --- |
-| **Offer** | IC ส่งสินค้าไปให้ลูกค้า ยังไม่ตอบ | `ProductOffer` — ยังไม่มีรายการจอง ไม่มีจำนวนเงิน |
-| **ตรวจสอบ** | ลูกค้าตอบรับ (หรือ IC จองให้) | `Booking` — เงินถูกเช็คตั้งแต่ตอนจองแล้ว |
-| **รับคำสั่งซื้อสำเร็จ** | ระบบหลังบ้านรับคำสั่งซื้อแล้ว | submission `completed` |
-| **ยกเลิก** | ลูกค้าปฏิเสธ Offer / ยกเลิกการจอง / คำสั่งซื้อถูกปฏิเสธ | offer `declined` หรือ booking `cancelled` |
+| ขั้น                | หมายถึง                                        | ข้อมูลที่อยู่เบื้องหลัง                              |
+| ----------------- | --------------------------------------------- | ------------------------------------------- |
+| **Offer**         | IC ส่งสินค้าไปให้ลูกค้า ยังไม่ตอบ                     | `ProductOffer` — ยังไม่มีรายการจอง ไม่มีจำนวนเงิน |
+| **ตรวจสอบ**       | ลูกค้าตอบรับ (หรือ IC จองให้)                      | `Booking` — เงินถูกเช็คตั้งแต่ตอนจองแล้ว           |
+| **รับคำสั่งซื้อสำเร็จ** | ระบบหลังบ้านรับคำสั่งซื้อแล้ว                         | submission `completed`                      |
+| **ยกเลิก**         | ลูกค้าปฏิเสธ Offer / ยกเลิกการจอง / คำสั่งซื้อถูกปฏิเสธ | offer `declined` หรือ booking `cancelled`    |
 
 **มีรายการจองเมื่อไหร่ = เลย Offer ไปแล้วเสมอ** — การจองคือคำตอบของ Offer ดังนั้น
 Offer ที่ลูกค้าจองแล้วจะหายจากลิสต์ (แถวการจองพูดแทนได้ครบกว่า พร้อมจำนวนเงิน)
 ดู `assembleOrderBook`
 
 ส่ง Offer ได้จากปุ่ม "ส่ง Offer" เหนือตาราง — เลือกลูกค้าได้หลายรายพร้อมกัน
-([`SendOfferModal`](<../src/app/(dashboard)/orders/SendOfferModal.tsx>)) ลูกค้าที่ยังขาด
+([`SendProposalDialog`](../src/features/orders/components/SendProposalDialog.tsx)) ลูกค้าที่ยังขาด
 เอกสารก็ส่งได้ (แถวบอกว่าขาดกี่รายการ) เพราะการถามว่าสนใจไหมไม่ต้องรอเอกสาร —
 ด่านเอกสารอยู่ที่ฟอร์มจองซื้อ กดแถว Offer เปิด
-[`OfferDetailModal`](<../src/app/(dashboard)/orders/OfferDetailModal.tsx>) ซึ่งมีปุ่มเดียว
+[`ProposalDetailModal`](../src/features/orders/components/ProposalDetailModal.tsx) ซึ่งมีปุ่มเดียว
 คือบันทึกว่าลูกค้าปฏิเสธ
 
 ### ไม่มีขั้น "ตรวจสอบวงเงิน"
 
 วงเงินถูกตัดสินตอนกรอกจำนวนในฟอร์มจอง — เกินเงินสดคงเหลือของลูกค้าเมื่อไหร่ ช่อง
 Notional Amount ขึ้น error และปุ่ม "จองซื้อ" กดไม่ได้ (`amountCheck` ใน
-[`OrderBookingModal.tsx`](<../src/app/(dashboard)/orders/OrderBookingModal.tsx>)) **ทุก
+[`OrderBookingModal.tsx`](../src/features/orders/components/OrderBookingModal.tsx)) **ทุก
 รายการจองที่มีอยู่จึงผ่านวงเงินแล้วเสมอ** ไม่มีอะไรหลังจากนั้นต้องถามอีก
 
 ของเดิมเคยเป็น `Booking.credit` (`pending`/`sufficient`/`insufficient`) ที่ระบบหลังบ้าน
@@ -129,23 +129,23 @@ Notional Amount ขึ้น error และปุ่ม "จองซื้อ"
 
 ผลพลอยได้: **Payment Status กับ Email Pre-Confirmation มีค่าตั้งแต่จองเสร็จ** — จองแล้ว
 = "กันเงินแล้ว" และอีเมลยืนยันล่วงหน้า "ส่งแล้ว" (ดู `paymentStatus` / `emailStatus` ใน
-[`booking-status.ts`](<../src/app/(dashboard)/orders/booking-status.ts>)) ไม่มี "ยังไม่…"
+[`booking-status.ts`](../src/features/orders/lib/booking-status.ts)) ไม่มี "ยังไม่…"
 สำหรับรายการที่ยังอยู่อีกแล้ว
 
 ---
 
 ## การตรวจสอบความพร้อมลูกค้า
 
-[`orders/order-requirements.ts`](<../src/app/(dashboard)/orders/order-requirements.ts>)
+[`orders/order-requirements.ts`](../src/features/orders/lib/order-requirements.ts)
 
 **4 ข้อ** ตามฟอร์มจริง มาจากสองที่ แต่ฟอร์มไม่แยกให้ IC เห็น
 
-| ข้อ | ค่าที่แสดง | มาจาก | ส่งให้ลูกค้าทำเองได้? |
-| --- | --- | --- | --- |
-| Wealth Status | Yes / No / Pending / Expired | `order-requirements.json` | ✓ Wealth Declare |
-| Acknowledge Status | Yes / No / Pending / Expired | `order-requirements.json` | ✓ Wealth Declare |
-| KYC Status | Yes / Expired / NOT FOUND | `kycExpiry()` — ตัวเดียวกับหน้า Client 360 | **ไม่ได้** |
-| Risk Profile Status | ระดับความเสี่ยง / NOT FOUND | `client.riskProfile` เทียบกับที่สินค้าต้องการ | ✓ Risk Consent |
+| ข้อ                  | ค่าที่แสดง                      | มาจาก                                  | ส่งให้ลูกค้าทำเองได้? |
+| ------------------- | ---------------------------- | -------------------------------------- | ---------------- |
+| Wealth Status       | Yes / No / Pending / Expired | `order-requirements.json`              | ✓ Wealth Declare |
+| Acknowledge Status  | Yes / No / Pending / Expired | `order-requirements.json`              | ✓ Wealth Declare |
+| KYC Status          | Yes / Expired / NOT FOUND    | `kycExpiry()` — ตัวเดียวกับหน้า Client 360 | **ไม่ได้**         |
+| Risk Profile Status | ระดับความเสี่ยง / NOT FOUND     | `client.riskProfile` เทียบกับที่สินค้าต้องการ | ✓ Risk Consent   |
 
 Wealth กับ Acknowledge เป็นผลสองอย่างจากแบบแจ้งใบเดียว จึงไปที่เดียวกัน แต่
 **ตกคนละข้อได้** (แจ้งความมั่งคั่งแล้วแต่ยังไม่รับทราบความเสี่ยงของผลิตภัณฑ์) จึงเป็นสองแถว
@@ -173,7 +173,7 @@ KYC ส่งให้ลูกค้าทำเองไม่ได้ (`self
 
 dropdown แสดงได้แค่ชื่อ — IC เลือกไปแล้วถึงรู้ว่าลูกค้าขาดเอกสาร 3 อย่าง
 list มีที่พอจะตอบตั้งแต่ยังไม่เลือก ทุกแถวบอกผลตรวจของลูกค้าคนนั้นกับสินค้าตัวนี้เลย
-("พร้อมจอง" / "ขาด N รายการ") เปลี่ยนคำถามจาก *เลือกลูกค้า* เป็น *เลือกลูกค้าที่ซื้อได้จริง*
+("พร้อมจอง" / "ขาด N รายการ") เปลี่ยนคำถามจาก _เลือกลูกค้า_ เป็น _เลือกลูกค้าที่ซื้อได้จริง_
 
 ด้วยเหตุผลเดียวกัน คนที่พร้อมถูกเรียงขึ้นบน และหัวลิสต์สรุปว่า "จองได้เลย 2 จาก 8 ราย"
 ตัวเลขนี้นับจาก**ผลค้นหา** ไม่ใช่ทั้ง book — ถ้านับทั้ง book มันจะเป็นตัวเลขของสิ่งที่คนอ่าน
@@ -204,13 +204,13 @@ list มีที่พอจะตอบตั้งแต่ยังไม่
 ที่เหลือเป็น **การ์ดพื้นเทา** (`#f9fafb` + ขอบ `black/10` + `rounded-xl`) มี label อยู่ใน
 การ์ด — เดิมทำเป็นกล่องสูงเท่า input ซึ่งชวนให้คลิกทั้งที่คลิกไม่ได้สักอัน
 
-| สถานะ | บนการ์ด | ความหมาย | สิ่งที่ต้องทำ |
-| --- | --- | --- | --- |
-| `passed` | 🟢 ✓ เขียว | มีข้อมูลแล้ว | — |
-| `pending` | 🟡 ⏱ เหลือง | ทำแล้ว รอตรวจ | **รอ** — ส่งซ้ำคือขอสิ่งที่ลูกค้าทำไปแล้ว |
-| `expired` | 🟠 ⚠ ส้ม | เคยมี แต่หมดอายุ | ยื่นใหม่ |
-| `missing` | 🔴 ✕ แดง | ยังไม่มีในระบบ | เปิดระบบที่เป็นเจ้าของ record |
-| `failed` | 🔴 ✕ แดง | อ่านแล้วไม่ผ่านเกณฑ์ | ไม่มีอะไรที่ลูกค้าเซ็นแล้วแก้ได้ |
+| สถานะ     | บนการ์ด     | ความหมาย        | สิ่งที่ต้องทำ                        |
+| --------- | ---------- | --------------- | ------------------------------- |
+| `passed`  | 🟢 ✓ เขียว  | มีข้อมูลแล้ว        | —                               |
+| `pending` | 🟡 ⏱ เหลือง | ทำแล้ว รอตรวจ    | **รอ** — ส่งซ้ำคือขอสิ่งที่ลูกค้าทำไปแล้ว |
+| `expired` | 🟠 ⚠ ส้ม    | เคยมี แต่หมดอายุ   | ยื่นใหม่                           |
+| `missing` | 🔴 ✕ แดง   | ยังไม่มีในระบบ     | เปิดระบบที่เป็นเจ้าของ record        |
+| `failed`  | 🔴 ✕ แดง   | อ่านแล้วไม่ผ่านเกณฑ์ | ไม่มีอะไรที่ลูกค้าเซ็นแล้วแก้ได้          |
 
 สีอยู่ที่ **ไอคอน + ตัวค่า** ไม่ได้ทำเป็น pill ซ้อนในการ์ด — การ์ดเป็นพื้นผิวอยู่แล้ว
 ซ้อนอีกชั้นไม่ได้อะไรเพิ่ม
@@ -252,38 +252,42 @@ caret เปิดเมนู 3 ช่องทาง (SMS / LINE / นัด�
 
 ---
 
-## ⚠️ สองจุดที่ต้องเปลี่ยนตอนต่อ backend
+## ⚠️ สามจุดที่ต้องเปลี่ยนตอนต่อ backend
 
-ทั้งคู่อยู่ใน [`src/contexts/orders-context.tsx`](../src/contexts/orders-context.tsx)
+ทั้งสามอยู่ใน [`src/features/orders/store/orders-context.tsx`](../src/features/orders/store/orders-context.tsx)
 และมีคอมเมนต์กำกับไว้ที่ตัวมันเอง
 
-| ค่าคงที่ | จำลองอะไร | ของจริงคือ |
-| --- | --- | --- |
-| `REQUIREMENT_TURNAROUND_MS` (15 วิ) | ลูกค้าไปกรอกฟอร์มในระบบอื่นจนเสร็จ | webhook หรือ poll ระบบนั้น |
-| `SUBMISSION_TURNAROUND_MS` (12 วิ) | ระบบหลังบ้านรับคำสั่งซื้อ | สถานะบน order record ที่ส่งกลับมา |
+| ค่าคงที่                              | จำลองอะไร                                                       | ของจริงคือ                         |
+| ---------------------------------- | --------------------------------------------------------------- | -------------------------------- |
+| `REQUIREMENT_TURNAROUND_MS` (15 วิ) | ลูกค้าไปกรอกฟอร์มในระบบอื่นจนเสร็จ                                    | webhook หรือ poll ระบบนั้น          |
+| `BACKOFFICE_PICKUP_MS` (10 วิ)      | ระบบหลังบ้านรับงาน — เก็บ basket ที่ครบ หรือเริ่มทำ bond order ที่ IC ส่งมา | job ฝั่งหลังบ้าน หรือ webhook ที่แอปนี้รับ |
+| `SUBMISSION_TURNAROUND_MS` (12 วิ)  | ระบบหลังบ้านตอบผลคำสั่งซื้อ                                           | สถานะบน order record ที่ส่งกลับมา    |
+
+`sendProposal` (ส่ง Offer) ยังไม่ได้ส่งอะไรจริง — ไม่มีบริการ YSInvest / Email / LINE /
+Voice AI ต่ออยู่ แค่บันทึก log ที่ใช้วัดผล Offer ไว้ ต่อบริการจริงเมื่อไหร่ แก้ที่ฟังก์ชันนี้ที่เดียว
 
 ทุก mutator เป็น `async` และทุกที่เรียกใช้ `await` อยู่แล้ว — เปลี่ยนเป็น endpoint จริง
 แก้ไฟล์นี้ไฟล์เดียว `isLoading` อยู่ใน contract และเป็น `false` ตลอด ด้วยเหตุผลเดียวกับ
-`useStatic` คือหน้าจอผูก skeleton ไว้กับมันแล้ว
+`staticResource` คือหน้าจอผูก skeleton ไว้กับมันแล้ว
 
 ---
 
 ## โครงไฟล์
 
-| ไฟล์ | หน้าที่ |
-| --- | --- |
-| `src/data/order-requirements.json` | สถานะแบบฟอร์มรายลูกค้า |
-| `src/data/order-books.json` | การจอง / คำสั่งซื้อ / คำขอข้อมูล ตั้งต้น |
-| `src/lib/order-mock-data.ts` | ประทับเวลาจาก `daysAgo` + join ชื่อลูกค้า |
-| `src/contexts/orders-context.tsx` | store (เขียนได้) — mount ใน dashboard layout |
-| `orders/bookable-products.ts` | **ขอบเขต** — โต๊ะไหนจองได้ และ id → สินค้า |
-| `orders/order-requirements.ts` | ตรรกะ 4 ข้อ + ลิงก์ที่ใช้แก้แต่ละข้อ |
-| `src/lib/current-ic.ts` | IC ที่ล็อกอินอยู่ — ชื่อ / ตำแหน่ง / ทีม |
-| `orders/order-book.ts` | ประกอบสินค้า + การจอง เป็น `OrderBook` + log |
-| `orders/use-order-books.ts` | hooks ฝั่งอ่าน คืน `Resource<T>` |
-| `orders/OrderBookingModal.tsx` | flow 2 ขั้น (เลือกลูกค้า → สถานะ + จำนวนเงินในหน้าเดียว) |
-| `orders/page.tsx` · `orders/[productId]/page.tsx` | Order Management + หน้ารวมการจอง |
-| `orders/use-order-notification-feed.tsx` | แถวแจ้งเตือนในกระดิ่ง |
+| ไฟล์                                               | หน้าที่                                             |
+| ------------------------------------------------- | ------------------------------------------------ |
+| `src/mocks/order-requirements.json`               | สถานะแบบฟอร์มรายลูกค้า                              |
+| `src/mocks/order-books.json`                      | การจอง / คำสั่งซื้อ / คำขอข้อมูล ตั้งต้น                  |
+| `src/mocks/order-mock-data.ts`                    | ประทับเวลาจาก `daysAgo` + join ชื่อลูกค้า             |
+| `src/features/orders/store/orders-context.tsx`    | store (เขียนได้) — mount ใน dashboard layout       |
+| `orders/bookable-products.ts`                     | **ขอบเขต** — โต๊ะไหนจองได้ และ id → สินค้า           |
+| `orders/order-requirements.ts`                    | ตรรกะ 4 ข้อ + ลิงก์ที่ใช้แก้แต่ละข้อ                      |
+| `src/features/auth/hooks/use-current-ic.ts`       | IC ที่ล็อกอินอยู่ — ชื่อ / ตำแหน่ง / ทีม                   |
+| `orders/order-book.ts`                            | ประกอบสินค้า + การจอง เป็น `OrderBook` + log        |
+| `orders/use-order-books.ts`                       | hooks ฝั่งอ่าน คืน `Resource<T>`                     |
+| `orders/OrderBookingModal.tsx`                    | flow 2 ขั้น (เลือกลูกค้า → สถานะ + จำนวนเงินในหน้าเดียว) |
+| `orders/page.tsx` · `orders/[productId]/page.tsx` | Order Management + หน้ารวมการจอง                  |
+| `orders/use-order-notification-feed.tsx`          | แถวแจ้งเตือนในกระดิ่ง                                |
 
 ### สิ่งที่ไม่ได้เก็บเป็นข้อมูล — เพราะคำนวณได้
 
@@ -295,6 +299,7 @@ caret เปิดเมนู 3 ช่องทาง (SMS / LINE / นัด�
   > จึงใส่ไว้เป็นค่าคงที่สองตัว (`THAI_MIN_TICKET` / `THAI_NOTIONAL`) ใน
   > `thai-structured-data.ts` ข้าง ๆ แถวที่มันอธิบาย — ตอนต่อ backend ถ้าโต๊ะไทยส่ง
   > เงื่อนไขรายตัวมา ให้เปลี่ยนเป็นฟิลด์แล้วลบค่าคงที่ทิ้ง
+
 - **ชื่อลูกค้า** join ที่ import time จาก `clients.json` เหมือน dataset อื่นทั้งหมด
 
 ### เรื่องรอบ (round)
