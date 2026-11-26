@@ -10,6 +10,13 @@
  * Test mode is switched on by opening any page with `?ut=1` (and off with
  * `?ut=0`). It is remembered in sessionStorage because in-app links drop the
  * query string.
+ *
+ * To remove: run `git revert 1b7e2a9`, or by hand:
+ *   1. Delete this file and src/components/providers/UsabilityTestFlag.tsx
+ *   2. Remove <UsabilityTestFlag /> and its import from src/app/[lang]/layout.tsx
+ *   3. Remove `markUtStep`, `utSent` and the two `useEffect`s from
+ *      src/features/orders/components/SendProposalDialog.tsx
+ * Search for "USABILITY-TEST ONLY" to find every spot.
  */
 
 const FLAG_PARAM = "ut";

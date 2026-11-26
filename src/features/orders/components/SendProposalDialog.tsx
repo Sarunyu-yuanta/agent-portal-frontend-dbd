@@ -56,7 +56,7 @@ import { usePrivacy } from "@/features/shell/store/privacy-context";
 import { useOrders } from "@/features/orders/store/orders-context";
 import { getInitials } from "@/lib/client-utils";
 import { maskName } from "@/lib/mask-name";
-import { markUtStep } from "@/lib/usability-test";
+import { markUtStep } from "@/lib/usability-test"; // USABILITY-TEST ONLY — temporary
 import {
   AVAILABLE_PROPOSAL_CHANNELS,
   PROPOSAL_CHANNEL_META,
@@ -135,6 +135,7 @@ export function SendProposalDialog({
       markUtStep(null);
     }
   }, [open, step]);
+  // USABILITY-TEST ONLY (temporary): clears the step on unmount.
   // `useSendProposal` unmounts the dialog on close rather than passing `open={false}`.
   useEffect(
     () => () => {
@@ -170,6 +171,7 @@ export function SendProposalDialog({
         onConfirm={async (clientIds, channels) => {
           const ok = await onConfirm(clientIds, channels);
           if (ok) {
+            // USABILITY-TEST ONLY (temporary): mark the step as sent.
             utSent.current = true;
             markUtStep("proposal-sent");
             setOpen(false);
