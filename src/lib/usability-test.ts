@@ -11,11 +11,14 @@
  * `?ut=0`). It is remembered in sessionStorage because in-app links drop the
  * query string.
  *
- * To remove: run `git revert 1b7e2a9`, or by hand:
+ * To remove: revert the usability-test commits (1b7e2a9, 99a698c), or by hand:
  *   1. Delete this file and src/components/providers/UsabilityTestFlag.tsx
  *   2. Remove <UsabilityTestFlag /> and its import from src/app/[lang]/layout.tsx
  *   3. Remove `markUtStep`, `utSent` and the two `useEffect`s from
  *      src/features/orders/components/SendProposalDialog.tsx
+ *   4. Remove `markUtStep`, `utStep`, `utDone`, `utFinish` and the two `useEffect`s
+ *      from src/features/orders/components/OrderBookingModal.tsx, and restore
+ *      `return sendAndReport(...)` and `onBooked={onBooked}`
  * Search for "USABILITY-TEST ONLY" to find every spot.
  */
 

@@ -35,7 +35,7 @@ import { useOrderBook } from "@/features/orders/hooks/use-order-books";
 import { useT } from "@/i18n/I18nProvider";
 import type { Booking } from "@/types/order";
 import { BookingForm } from "./booking/BookingForm";
-import { markUtStep } from "@/lib/usability-test";
+import { markUtStep } from "@/lib/usability-test"; // USABILITY-TEST ONLY — temporary
 
 // Re-exported so existing importers of this module keep working.
 export type { BookingLead } from "@/features/orders/lib/booking-lead";
@@ -158,6 +158,7 @@ export function OrderBookingModal({
       markUtStep(null);
     }
   }, [open, utStep]);
+  // USABILITY-TEST ONLY (temporary): clears the step on unmount.
   // Most hosts unmount the modal on close rather than passing `open={false}`.
   useEffect(
     () => () => {
@@ -213,6 +214,7 @@ export function OrderBookingModal({
               onNotice,
               onClose,
             );
+            // USABILITY-TEST ONLY (temporary): was `return sendAndReport(...)` before.
             if (ok) utFinish("proposal-sent");
             return ok;
           }}
@@ -275,6 +277,7 @@ export function OrderBookingModal({
         clientLocked={Boolean(fixedClientId)}
         onClose={onClose}
         onNotice={onNotice}
+        /* USABILITY-TEST ONLY (temporary): was `onBooked={onBooked}` before. */
         onBooked={(booking) => {
           utFinish("order-booked");
           onBooked?.(booking);
