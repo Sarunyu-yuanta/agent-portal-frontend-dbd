@@ -56,7 +56,6 @@ import { usePrivacy } from "@/features/shell/store/privacy-context";
 import { useOrders } from "@/features/orders/store/orders-context";
 import { getInitials } from "@/lib/client-utils";
 import { maskName } from "@/lib/mask-name";
-import { markUtStep, useUtCloseOnBack } from "@/lib/usability-test"; // USABILITY-TEST ONLY — temporary
 import {
   AVAILABLE_PROPOSAL_CHANNELS,
   PROPOSAL_CHANNEL_META,
@@ -124,32 +123,11 @@ export function SendProposalDialog({
 }) {
   const t = useT();
   const [step, setStep] = useState<ProposalStep>("clients");
-  // USABILITY-TEST ONLY (temporary; revert after testing): mirror the step into `?ut_step=` for test tools.
-  // `sent` is set on success and must survive the close that follows.
-  const utSent = useRef(false);
-  useEffect(() => {
-    if (open) {
-      utSent.current = false;
-      markUtStep(`proposal-${step}`);
-    } else if (!utSent.current) {
-      markUtStep(null);
-    }
-  }, [open, step]);
-  // USABILITY-TEST ONLY (temporary): clears the step on unmount.
-  // `useSendProposal` unmounts the dialog on close rather than passing `open={false}`.
-  useEffect(
-    () => () => {
-      if (!utSent.current) markUtStep(null);
-    },
-    [],
-  );
   // Closing clears the step; the ticks go with the steps' remount below.
   const setOpen = (next: boolean) => {
     if (!next) setStep("clients");
     onOpenChange(next);
   };
-  // USABILITY-TEST ONLY (temporary; revert after testing): Back closes the dialog.
-  useUtCloseOnBack(open, () => setOpen(false));
 
   return (
     <ResponsiveDialog
@@ -172,12 +150,7 @@ export function SendProposalDialog({
         // IC's picks away whenever the send failed.
         onConfirm={async (clientIds, channels) => {
           const ok = await onConfirm(clientIds, channels);
-          if (ok) {
-            // USABILITY-TEST ONLY (temporary): mark the step as sent.
-            utSent.current = true;
-            markUtStep("proposal-sent");
-            setOpen(false);
-          }
+          if (ok) setOpen(false);
           return ok;
         }}
       />
@@ -679,6 +652,8 @@ export function ProposalSteps({
         size="lg"
         className="w-full"
         disabled={picked.size === 0}
+        // USABILITY-TEST ONLY (temporary; revert after testing): stable id for Useberry triggers.
+        id="send-proposal-next"
         onClick={() => setStep("channels")}
       >
         {picked.size > 0 ? t.orders.proposal.nextPicked(picked.size) : t.orders.proposal.next}
@@ -696,6 +671,8 @@ export function ProposalSteps({
           size="lg"
           className="w-full"
           disabled={picked.size === 0 || channels.size === 0 || sending}
+          // USABILITY-TEST ONLY (temporary; revert after testing): stable id for Useberry triggers.
+          id="send-proposal-submit"
           leftIcon={<PaperPlaneTiltIcon size={16} weight="fill" />}
           onClick={async () => {
             setSending(true);

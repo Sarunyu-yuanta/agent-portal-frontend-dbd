@@ -21,7 +21,6 @@ import { ProposalTallyLine } from "@/features/orders/components/ProposalTallyLin
 import { useSendProposal } from "@/features/orders/hooks/use-send-proposal";
 import { QuotaBookButton, useQuotaBooking } from "@/features/orders/hooks/use-quota-booking";
 import { useT } from "@/i18n/I18nProvider";
-import { useUtAutoOpen } from "@/lib/usability-test"; // USABILITY-TEST ONLY — temporary
 
 function DetailTable({ bond }: { bond: FixedIncomeBond }) {
   const t = useT();
@@ -119,13 +118,6 @@ export function FixedIncomeDetail({
   const adapted = useMemo(() => fixedIncomeToBookableProduct(bond), [bond]);
   // Shares the booking hook's toast stack rather than standing up a second one.
   const proposal = useSendProposal({ onNotice: booking.notice });
-  // USABILITY-TEST ONLY (temporary; revert after testing): `?ut_open=` opens the modal on load.
-  useUtAutoOpen(
-    "booking",
-    () => booking.book(adapted),
-    ORDER_BOOKING_ENABLED && bond.action === "invest",
-  );
-  useUtAutoOpen("proposal", () => proposal.send(adapted), ORDER_BOOKING_ENABLED);
 
   useEffect(() => {
     const main = document.querySelector("main");
@@ -247,6 +239,8 @@ export function FixedIncomeDetail({
                   size="xl"
                   className="w-full"
                   leftIcon={<PaperPlaneTiltIcon size={16} weight="fill" />}
+                  // USABILITY-TEST ONLY (temporary; revert after testing): stable id for Useberry triggers.
+                  id="send-proposal-open"
                   onClick={() => proposal.send(adapted)}
                 >
                   {t.products.common.sendProposalToClient}
@@ -259,6 +253,8 @@ export function FixedIncomeDetail({
                 before. */}
             {ORDER_BOOKING_ENABLED && bond.action === "invest" ? (
               <QuotaBookButton
+                // USABILITY-TEST ONLY (temporary; revert after testing): stable id for Useberry triggers.
+                id="booking-open"
                 product={adapted}
                 onBook={booking.book}
                 size="xl"

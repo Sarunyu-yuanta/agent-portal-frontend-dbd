@@ -22,7 +22,6 @@ import { FCNPresentationModal } from "./FCNPresentationModal";
 import { PackageFilesModal } from "@/features/catalog/components/PackageFilesModal";
 import { useT } from "@/i18n/I18nProvider";
 import { ORDER_ENTRY_URL } from "@/config/external-links";
-import { useUtAutoOpen } from "@/lib/usability-test"; // USABILITY-TEST ONLY — temporary
 
 const BORDER_COLOR = "rgba(0,0,0,0.1)";
 
@@ -102,9 +101,6 @@ export function ThaiStructuredProductDetail({
   const adapted = useMemo(() => toBookableProduct(product, t), [product, t]);
   const { data: book } = useOrderBook(adapted.id);
   const canBook = !book || isBookingOpen(book);
-  // USABILITY-TEST ONLY (temporary; revert after testing): `?ut_open=` opens the modal on load.
-  useUtAutoOpen("booking", () => setBookingOpen(true), ORDER_BOOKING_ENABLED && canBook);
-  useUtAutoOpen("proposal", () => proposal.send(adapted), ORDER_BOOKING_ENABLED);
 
   const rows = thaiProductRows(product);
 
@@ -201,6 +197,8 @@ export function ThaiStructuredProductDetail({
               canBook ? (
                 <button
                   type="button"
+                  // USABILITY-TEST ONLY (temporary; revert after testing): stable id for Useberry triggers.
+                  id="booking-open"
                   onClick={() => setBookingOpen(true)}
                   className="flex h-12 w-full max-w-[343px] cursor-pointer items-center justify-center gap-2 rounded-xl border bg-transparent px-4 text-sm font-medium transition-opacity hover:opacity-90"
                   style={{ borderColor: "#0a6ee7", color: "#0a6ee7" }}

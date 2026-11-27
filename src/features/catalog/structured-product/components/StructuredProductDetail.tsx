@@ -29,7 +29,6 @@ import { useT } from "@/i18n/I18nProvider";
 import type { Dictionary } from "@/i18n/dictionaries/th";
 import { formatInteger } from "@/lib/format/number";
 import { ORDER_ENTRY_URL } from "@/config/external-links";
-import { useUtAutoOpen } from "@/lib/usability-test"; // USABILITY-TEST ONLY — temporary
 
 const BORDER_COLOR = "rgba(0,0,0,0.1)";
 
@@ -183,9 +182,6 @@ export function StructuredProductDetail({
   const notice = (message: string, status: ToastStatus) => addToast({ message, status });
   // Shares this page's toast stack rather than standing up a second one.
   const proposal = useSendProposal({ onNotice: notice });
-  // USABILITY-TEST ONLY (temporary; revert after testing): `?ut_open=` opens the modal on load.
-  useUtAutoOpen("booking", () => setBookingOpen(true), ORDER_BOOKING_ENABLED && canBook);
-  useUtAutoOpen("proposal", () => proposal.send(product), ORDER_BOOKING_ENABLED);
 
   useEffect(() => {
     const main = document.querySelector("main");
@@ -338,6 +334,8 @@ export function StructuredProductDetail({
               canBook ? (
                 <button
                   type="button"
+                  // USABILITY-TEST ONLY (temporary; revert after testing): stable id for Useberry triggers.
+                  id="booking-open"
                   onClick={() => setBookingOpen(true)}
                   className="flex h-12 w-full max-w-[343px] cursor-pointer items-center justify-center gap-2 rounded-xl border bg-transparent px-4 text-sm font-medium transition-opacity hover:opacity-90"
                   style={{ borderColor: "#0a6ee7", color: "#0a6ee7" }}
