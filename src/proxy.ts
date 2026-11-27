@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, hasLocale, LOCALE_COOKIE, matchAcceptLanguage } from "@/i18n/config";
 import { localeOf } from "@/i18n/locale-path";
-import { utBasePath, utSegmentOf } from "@/lib/usability-test-path";
+import { utBasePath, utSegmentOf } from "@/lib/usability-test-path"; // USABILITY-TEST ONLY — temporary
 
 /**
  * Every app URL carries its language as the first segment. One that arrives

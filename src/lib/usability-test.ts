@@ -18,8 +18,8 @@ import { utBasePath, utSegmentOf } from "./usability-test-path";
  * open that modal on load, via `useUtAutoOpen`.
  *
  * To remove: revert the usability-test commits (1b7e2a9, 99a698c, 1a5d087,
- * e7f2efe, 5a33f38) and the "mark ... as temporary" commits after
- * them, or by hand:
+ * e7f2efe, 5a33f38, c27cbd6) and the "mark ... as temporary" commits
+ * after them, or by hand:
  *   1. Delete this file and src/components/providers/UsabilityTestFlag.tsx
  *   2. Remove <UsabilityTestFlag /> and its import from src/app/[lang]/layout.tsx
  *   3. Remove `markUtStep`, `utSent` and the two `useEffect`s from
@@ -32,6 +32,10 @@ import { utBasePath, utSegmentOf } from "./usability-test-path";
  *      SendProposalButton.tsx
  *   6. Remove the `useUtCloseOnBack` calls from OrderBookingModal.tsx and
  *      SendProposalDialog.tsx (it is exported from this file)
+ *   7. Delete src/lib/usability-test-path.ts, and undo its two uses:
+ *      - src/proxy.ts: drop the `/ut-*` rewrite, back to `NextResponse.next()`
+ *      - src/i18n/navigation.tsx: `useAppPathname` back to
+ *        `stripLocale(usePathname() ?? "/")`
  * Search for "USABILITY-TEST ONLY" to find every spot.
  */
 

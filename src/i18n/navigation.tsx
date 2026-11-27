@@ -17,7 +17,7 @@ import NextLink from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale } from "./I18nProvider";
 import { localizePath, stripLocale } from "./locale-path";
-import { utBasePath } from "@/lib/usability-test-path";
+import { utBasePath } from "@/lib/usability-test-path"; // USABILITY-TEST ONLY — temporary
 
 /** `usePathname()` without the locale prefix — `/en/client-hub` → `/client-hub`. */
 export function useAppPathname(): string {
