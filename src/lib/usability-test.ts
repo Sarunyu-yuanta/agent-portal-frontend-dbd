@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * USABILITY-TEST ONLY — temporary; revert this commit once testing is done.
+ * USABILITY-TEST ONLY — temporary; remove once testing is done (steps below).
  *
  * Test tools judge a task by the URL the participant reaches, and a modal
  * leaves the URL alone. With test mode on, flows call `markUtStep` so the URL
@@ -13,7 +13,11 @@ import { useEffect, useRef } from "react";
  * `?ut=0`). It is remembered in sessionStorage because in-app links drop the
  * query string.
  *
- * To remove: revert the usability-test commits (1b7e2a9, 99a698c), or by hand:
+ * `?ut_open=booking|proposal` (with test mode on) makes product detail pages
+ * open that modal on load, via `useUtAutoOpen`.
+ *
+ * To remove: revert the usability-test commits (1b7e2a9, 99a698c, 1a5d087,
+ * e7f2efe) and the "mark ... as temporary" commits after them, or by hand:
  *   1. Delete this file and src/components/providers/UsabilityTestFlag.tsx
  *   2. Remove <UsabilityTestFlag /> and its import from src/app/[lang]/layout.tsx
  *   3. Remove `markUtStep`, `utSent` and the two `useEffect`s from
@@ -21,6 +25,9 @@ import { useEffect, useRef } from "react";
  *   4. Remove `markUtStep`, `utStep`, `utDone`, `utFinish` and the two `useEffect`s
  *      from src/features/orders/components/OrderBookingModal.tsx, and restore
  *      `return sendAndReport(...)` and `onBooked={onBooked}`
+ *   5. Remove `useUtAutoOpen` calls and imports from FixedIncomeDetail.tsx,
+ *      StructuredProductDetail.tsx, ThaiStructuredProductDetail.tsx and
+ *      SendProposalButton.tsx
  * Search for "USABILITY-TEST ONLY" to find every spot.
  */
 

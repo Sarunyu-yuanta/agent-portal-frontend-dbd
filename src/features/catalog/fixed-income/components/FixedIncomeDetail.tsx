@@ -21,7 +21,7 @@ import { ProposalTallyLine } from "@/features/orders/components/ProposalTallyLin
 import { useSendProposal } from "@/features/orders/hooks/use-send-proposal";
 import { QuotaBookButton, useQuotaBooking } from "@/features/orders/hooks/use-quota-booking";
 import { useT } from "@/i18n/I18nProvider";
-import { useUtAutoOpen } from "@/lib/usability-test";
+import { useUtAutoOpen } from "@/lib/usability-test"; // USABILITY-TEST ONLY — temporary
 
 function DetailTable({ bond }: { bond: FixedIncomeBond }) {
   const t = useT();

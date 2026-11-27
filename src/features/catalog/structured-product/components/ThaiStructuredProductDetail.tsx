@@ -22,7 +22,7 @@ import { FCNPresentationModal } from "./FCNPresentationModal";
 import { PackageFilesModal } from "@/features/catalog/components/PackageFilesModal";
 import { useT } from "@/i18n/I18nProvider";
 import { ORDER_ENTRY_URL } from "@/config/external-links";
-import { useUtAutoOpen } from "@/lib/usability-test";
+import { useUtAutoOpen } from "@/lib/usability-test"; // USABILITY-TEST ONLY — temporary
 
 const BORDER_COLOR = "rgba(0,0,0,0.1)";
 

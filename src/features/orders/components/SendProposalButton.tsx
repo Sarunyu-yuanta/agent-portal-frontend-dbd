@@ -20,7 +20,7 @@ import type { ProposalSubject } from "./SendProposalDialog";
 import { ProposalTallyLine } from "./ProposalTallyLine";
 import { useSendProposal } from "@/features/orders/hooks/use-send-proposal";
 import { useT } from "@/i18n/I18nProvider";
-import { useUtAutoOpen } from "@/lib/usability-test";
+import { useUtAutoOpen } from "@/lib/usability-test"; // USABILITY-TEST ONLY — temporary
 
 export function SendProposalButton({
   subject,
